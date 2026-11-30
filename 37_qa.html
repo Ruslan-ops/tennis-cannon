@@ -26,6 +26,8 @@ a{color:var(--acc)}
 .tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--mute);white-space:nowrap}
 .warn{color:var(--warn);font-weight:600}
 .todo{border-color:var(--warn)}
+.ok{color:var(--acc);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .tw{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
 th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
@@ -43,26 +45,41 @@ svg .m{fill:var(--mute);font-size:12px}
 .chain i{font-style:normal;color:var(--mute)}
 </style>
 </head>
-<body><div id="tcsite-bar"><style>#tcsite-bar{all:initial;display:flex;align-items:center;gap:10px;flex:none;box-sizing:border-box;width:100%;height:34px;padding:0 14px;background:#1f2a37;color:#dbe4ee;font:13px/1 system-ui,Segoe UI,sans-serif;white-space:nowrap;overflow:hidden;border-bottom:1px solid #3a4756}#tcsite-bar a{color:#9fd3ff;text-decoration:none;font-weight:600;flex:none}#tcsite-bar a:hover{text-decoration:underline}#tcsite-bar .tcsite-sep{opacity:.5;flex:none}#tcsite-bar .tcsite-name{overflow:hidden;text-overflow:ellipsis;min-width:0}#tcsite-bar .tcsite-date{opacity:.8;flex:none}#tcsite-bar .tcsite-old{color:#ffcf8a;flex:none}@media (max-width:560px){#tcsite-bar .tcsite-date{display:none}}#tcsite-archive{all:initial;display:block;box-sizing:border-box;width:100%;padding:10px 14px;background:#ffe27a;color:#3b2c00;border-bottom:2px solid #c99a00;font:600 15px/1.4 system-ui,Segoe UI,sans-serif}#tcsite-archive a{color:#0b4a99;font-weight:700}</style><a class="tcsite-back" href="index.html">← Все страницы</a><span class="tcsite-sep">·</span><span class="tcsite-name">Вопросы по сборке и ответы</span><span class="tcsite-sep">·</span><span class="tcsite-date">обновлено 29.11.2026 21:40</span><style>#tcsite-theme{all:initial;cursor:pointer;margin-left:auto;flex:none;padding:3px 10px;border:1px solid #5a6b7d;border-radius:999px;background:#2b3848;color:#dbe4ee;font:12px/1.2 system-ui,Segoe UI,sans-serif}</style><button id="tcsite-theme" type="button" title="Переключить тему: как в системе, светлая, тёмная"></button><script>(function(){var k='tcsite-theme',m=localStorage.getItem(k)||'auto',n={auto:'как в системе',light:'светлая',dark:'тёмная'},o=['auto','light','dark'];function ap(){if(m==='auto')return;for(var i=0;i<document.styleSheets.length;i++){var r;try{r=document.styleSheets[i].cssRules}catch(e){continue}for(var j=0;j<r.length;j++){var x=r[j];if(x.type!==4)continue;var t=x.media.mediaText;if(t.indexOf('prefers-color-scheme')<0)continue;x.media.mediaText=((m==='dark')===(t.indexOf('dark')>=0))?'all':'not all'}}document.documentElement.style.colorScheme=m}ap();document.addEventListener('DOMContentLoaded',ap);var b=document.getElementById('tcsite-theme');b.textContent='Тема: '+n[m];b.onclick=function(){localStorage.setItem(k,o[(o.indexOf(m)+1)%3]);location.reload()}})()</script></div>
+<body><div id="tcsite-bar"><style>#tcsite-bar{all:initial;display:flex;align-items:center;gap:10px;flex:none;box-sizing:border-box;width:100%;height:34px;padding:0 14px;background:#1f2a37;color:#dbe4ee;font:13px/1 system-ui,Segoe UI,sans-serif;white-space:nowrap;overflow:hidden;border-bottom:1px solid #3a4756}#tcsite-bar a{color:#9fd3ff;text-decoration:none;font-weight:600;flex:none}#tcsite-bar a:hover{text-decoration:underline}#tcsite-bar .tcsite-sep{opacity:.5;flex:none}#tcsite-bar .tcsite-name{overflow:hidden;text-overflow:ellipsis;min-width:0}#tcsite-bar .tcsite-date{opacity:.8;flex:none}#tcsite-bar .tcsite-old{color:#ffcf8a;flex:none}@media (max-width:560px){#tcsite-bar .tcsite-date{display:none}}#tcsite-archive{all:initial;display:block;box-sizing:border-box;width:100%;padding:10px 14px;background:#ffe27a;color:#3b2c00;border-bottom:2px solid #c99a00;font:600 15px/1.4 system-ui,Segoe UI,sans-serif}#tcsite-archive a{color:#0b4a99;font-weight:700}</style><a class="tcsite-back" href="index.html">← Все страницы</a><span class="tcsite-sep">·</span><span class="tcsite-name">Вопросы по сборке и ответы</span><span class="tcsite-sep">·</span><span class="tcsite-date">обновлено 30.11.2026 12:00</span><style>#tcsite-theme{all:initial;cursor:pointer;margin-left:auto;flex:none;padding:3px 10px;border:1px solid #5a6b7d;border-radius:999px;background:#2b3848;color:#dbe4ee;font:12px/1.2 system-ui,Segoe UI,sans-serif}</style><button id="tcsite-theme" type="button" title="Переключить тему: как в системе, светлая, тёмная"></button><script>(function(){var k='tcsite-theme',m=localStorage.getItem(k)||'auto',n={auto:'как в системе',light:'светлая',dark:'тёмная'},o=['auto','light','dark'];function ap(){if(m==='auto')return;for(var i=0;i<document.styleSheets.length;i++){var r;try{r=document.styleSheets[i].cssRules}catch(e){continue}for(var j=0;j<r.length;j++){var x=r[j];if(x.type!==4)continue;var t=x.media.mediaText;if(t.indexOf('prefers-color-scheme')<0)continue;x.media.mediaText=((m==='dark')===(t.indexOf('dark')>=0))?'all':'not all'}}document.documentElement.style.colorScheme=m}ap();document.addEventListener('DOMContentLoaded',ap);var b=document.getElementById('tcsite-theme');b.textContent='Тема: '+n[m];b.onclick=function(){localStorage.setItem(k,o[(o.indexOf(m)+1)%3]);location.reload()}})()</script></div>
 <main>
 <h1>Вопросы по сборке и ответы</h1>
-<p class="lead">Сюда попадают вопросы, которые возникают при закупке и сборке, и ответы на них. Новые сверху. Обновлено 30 ноября 2026. Расчёты на этой странице ручные, независимо не перепроверялись; где число — оценка, это помечено.</p>
+<p class="lead">Сюда попадают вопросы, которые возникают при закупке и сборке, и ответы на них. Новые сверху. Обновлено 30 ноября 2026. Часть ответов ниже противоречит странице узла колёс — что с этим делать, сказано в первой рамке. Расчёты на этой странице ручные, независимо не перепроверялись; где число — оценка, это помечено.</p>
 
 <nav class="toc">
 <a href="#do">Что сделать сейчас</a><a href="#fillet2">Галтели везде</a><a href="#tread">Профиль и насечка шины</a><a href="#print">Как печатать</a><a href="#hall2">Датчик оборотов — не ставим</a><a href="#ir">ИК-датчик</a><a href="#ntc">Термистор</a><a href="#wire">Провода</a><a href="#feed">Мотор подачи</a><a href="#axis">Ось головы и труба</a><a href="#files">Файлы и печатные щёки</a><a href="#fillet">Галтель и карман гайки</a><a href="#csk">Потайные винты</a><a href="#lock">От раскручивания</a><a href="#ins">Вплавляемые втулки</a><a href="#buck">Преобразователи</a><a href="#rod">Шарниры</a><a href="#buylist">Список покупок</a><a href="#mag">Магниты</a><a href="#hall">Нужен ли датчик оборотов</a><a href="#fuse">Предохранитель</a><a href="#pwm">Плавный пуск</a><a href="#tail">Хвостовик ступицы</a><a href="#nut">Прорези и стопорные винты</a><a href="#tire">Винты шины</a><a href="#stand">Стойки М3 вместо М4</a>
 </nav>
 
 <div class="card todo" id="do">
-<h3>Что сделать сейчас</h3>
+<h3>Что делать сейчас (состояние на 30 ноября)</h3>
+<p>30 ноября пакет узла колёс впервые прошёл проверку «глазами сборщика»: программа искала острые углы в файлах для печати, а отдельный читатель пытался по этим двум страницам купить и собрать узел. Нашлись противоречия и недоделки. Пока они не исправлены, часть работ лучше придержать — чтобы не печатать и не покупать дважды.</p>
+<div class="grid">
+<div>
+<p class="ok">Можно делать</p>
 <ul>
-<li><span class="warn">Печатать только из архива от 30 ноября.</span> Ступица снова изменилась (один диаметр Ø32, галтели вместо косынок), в гнёздах, фланце и щёках добавлены радиусы, появились четыре варианта шины. Архив — на <a href="36_wheel_unit.html#cad">странице узла колёс</a>, режимы печати — <a href="#print">в таблице</a>.</li>
-<li><b>Не покупать:</b> ИК-датчик TCRT5000, магниты и датчики Холла (если ещё не куплены), профильную трубу. Почему — в карточках ниже.</li>
-<li><b>Мотор подачи</b> брать 5840-31ZY на 12 В с любыми оборотами от 40 до 130 — какой приедет быстрее (<a href="#feed">подробнее</a>).</li>
-<li><b>Термистор</b> — другой, с B 3950 и до 125 °C (<a href="#ntc">ссылка</a>); можно отложить.</li>
-<li><b>Докупить винты не с потайной головкой:</b> М3×20 — 8, М3×8 — 8, М4×25 — 8, винты в мотор — 4; шайбы М3 и М4; гайки М4 самоконтрящиеся (<a href="#csk">почему</a>).</li>
-<li><b>Выставить 5,0 В на купленном преобразователе</b> до подключения ESP32 (<a href="#buck">подробнее</a>).</li>
-<li><b>Написать мне:</b> наружный диаметр вплавляемых втулок М3; марку катушек PA6-CF и TPU (уточню температуры); когда придут шарниры — какая резьба в хвостовике.</li>
+<li><b>Покупать то, что от доработки не зависит:</b> моторы 775, драйверы BTS7960, муфты 5→12, подшипники 6001-2RS, пруток Ø12, фиксатор 648, держатель предохранителя, катушки PA6-CF и TPU (<a href="36_wheel_unit.html#buy">список со ссылками</a>).</li>
+<li><b>Когда придут моторы — измерить и написать:</b> сколько крепёжных отверстий на торце у вала, какая в них резьба (М3 или М4), расстояние между ними, длина выступающего вала Ø5. От этого зависит фланец мотора.</li>
+<li><b>Написать:</b> наружный диаметр вплавляемых втулок М3; марку катушек PA6-CF и TPU; когда придут шарниры — резьбу в хвостовике.</li>
+<li><b>Пробные печати для настройки принтера и сушки пластика</b> — можно, но в машину эти детали не пойдут.</li>
+<li><b>Выставить 5,0 В на преобразователе</b>, если он уже куплен (<a href="37_qa.html#buck">как</a>).</li>
 </ul>
+</div>
+<div>
+<p class="warn">Подождать</p>
+<ul>
+<li><b>Не печатать начисто детали из архива:</b> ступицу, фланец мотора, щёки, шины, гнёзда подшипников. Архив будет перевыпущен. Причины: в ступице остались острые углы у корней 24 шипов и у обода, во фланце — 8 длинных острых рёбер, в щеке — острые углы выборки <span class="tag">РАСЧЁТ: cadkit.printcheck</span>; отверстия фланца под мотор и диаметр посадки подшипника 6001 не определены.</li>
+<li><b>Не заказывать крепёж:</b> винты, гайки, шайбы, стойки. На двух страницах размеры расходятся (стойки М3 или М4, винты М4×12 или М4×25, винты в мотор). Будет один список построчно со ссылками.</li>
+<li><b>Не заказывать по ссылкам не с Ozon и не с Яндекс Маркета</b> (лист алюминия, преобразователь 5 В, ESP32) — ссылки будут заменены; лист алюминия после перехода на печатные фланцы, скорее всего, не нужен.</li>
+<li><b>Не покупать:</b> датчики Холла, магниты, ИК-датчик TCRT5000, профильную трубу; лапку датчика не печатать (<a href="37_qa.html#hall2">почему</a>). На картинках датчик и лапка пока остались — не обращать внимания.</li>
+<li><b>Не включать собранный узел</b>, пока на странице нет порядка сборки и правил первого пуска.</li>
+</ul>
+</div>
+</div>
+<p><b>Что появится на этих страницах дальше:</b> перевыпущенный архив для печати с проверкой углов по каждому файлу; полный список крепежа; порядок механической сборки по шагам; чертёж вала; правила безопасного первого пуска. Там, где две страницы противоречат друг другу, до исправления не верить ни одной — спросить.</p>
 </div>
 
 <h2>Письмо от 29 ноября, 22:02</h2>
