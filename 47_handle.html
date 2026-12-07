@@ -35,6 +35,7 @@ label.chk{font-size:14px;color:var(--mute);margin-right:6px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;border:1px solid var(--line)}
 .part p{margin:3px 0 0;color:var(--mute);font-size:15px}
 .note{color:var(--mute);font-size:14px}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;pointer-events:none;white-space:nowrap}
 .vnote{background:var(--warn);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
 .tag{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px;white-space:nowrap}
 table{border-collapse:collapse;width:100%;font-size:15px}
@@ -54,6 +55,7 @@ td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertic
 <div class="ctl">
 <label for="ex">Разобрать</label><input type="range" id="ex" min="0" max="1" step="0.01" value="0"><output id="exv"></output>
 <label for="pan" id="panl">Поворот пушки</label><input type="range" id="pan" min="-27" max="27" step="0.5" value="0"><output id="panv"></output>
+<label for="tilt" id="tiltl">Наклон головы</label><input type="range" id="tilt" min="5" max="35" step="0.5" value="20"><output id="tiltv"></output>
 </div>
 <div class="bar" id="views"></div>
 <div class="bar"><button id="spin" class="main">▶ Запустить</button><span id="tags"></span><label class="chk"><input type="checkbox" id="fast"> <b>подсветить крепёж</b></label></div>
@@ -4317,7 +4319,8 @@ const sun2=new THREE.DirectionalLight(0xffffff,0.5);sun2.position.set(300,400,-5
 function dec(s,T){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)}
 const FAST=/^(Винт|Гайка|Втулка латунная|Шайба|Болт|Шпилька|Подшипник)/;
 function build(p){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(dec(p.v,Float32Array),3));g.setIndex(new THREE.BufferAttribute(dec(p.i,Uint32Array),1));g.computeVertexNormals();const m=new THREE.MeshStandardMaterial({color:p.color,roughness:0.7,metalness:0.05,transparent:true,opacity:p.opacity,depthWrite:p.opacity===1,side:THREE.DoubleSide});const mesh=new THREE.Mesh(g,m);mesh.matrixAutoUpdate=false;mesh.visible=false;scene.add(mesh);return {p,mesh,fast:FAST.test(p.name)}}
-const sets=DATA.variants.map(v=>v.parts.map(build));
+DATA.variants.forEach(v=>{if(v.use!=null){const u=DATA.variants[v.use];v.parts=u.parts;['tracks2','sliders'].forEach(k=>{if(!v[k])v[k]=u[k]})}});
+const sets=DATA.variants.map(v=>v.use!=null?null:v.parts.map(build));DATA.variants.forEach((v,k)=>{if(v.use!=null)sets[k]=sets[v.use]});
 let cur=0,az=DATA.view[0],el=DATA.view[1],dist=DATA.view[2],phase=0,spinning=false,picked=null;
 const target=new THREE.Vector3(DATA.target[0],DATA.target[1],DATA.target[2]);
 function place(){cam.position.set(target.x+dist*Math.cos(el)*Math.cos(az),target.y+dist*Math.cos(el)*Math.sin(az),target.z+dist*Math.sin(el));cam.lookAt(target)}
@@ -4325,20 +4328,24 @@ function M(){return new THREE.Matrix4()}
 function tr(x,y,z){return M().makeTranslation(x,y,z)}
 function spinM(s,ph){if(!s)return M();if(s.axis==="x")return tr(0,s.c[1],s.c[2]).multiply(M().makeRotationX(ph*s.k)).multiply(tr(0,-s.c[1],-s.c[2]));if(s.axis==="swing")return tr(s.c[0],s.c[1],0).multiply(M().makeRotationZ(Math.sin(ph)*s.k)).multiply(tr(-s.c[0],-s.c[1],0));return tr(s.c[0],s.c[1],0).multiply(M().makeRotationZ(ph*s.k)).multiply(tr(-s.c[0],-s.c[1],0))}
 function trackM(v,name,pan){if(!name||!v.tracks)return M();const g=v.grid;let i=0;while(i<g.length-2&&g[i+1]<pan)i++;const f=Math.max(0,Math.min(1,(pan-g[i])/(g[i+1]-g[i]))),A=v.tracks[name][i],B=v.tracks[name][i+1],m=M();A.forEach((op,k)=>{const deg=op[0]+(B[k][0]-op[0])*f;m.multiply(tr(op[1],op[2],0)).multiply(M().makeRotationZ(deg*Math.PI/180)).multiply(tr(-op[1],-op[2],0))});return m}
+function lerpOps(fr,g,val){let i=0;while(i<g.length-2&&g[i+1]<val)i++;const f=Math.max(0,Math.min(1,(val-g[i])/(g[i+1]-g[i]))),A=fr[i],B=fr[i+1],m=M();A.forEach((op,k)=>{const q=op.map((x,j)=>typeof x==="number"?x+(B[k][j]-x)*f:x);if(q[0]==="x")m.multiply(tr(0,q[2],q[3])).multiply(M().makeRotationX(q[1]*Math.PI/180)).multiply(tr(0,-q[2],-q[3]));else if(q[0]==="t")m.multiply(tr(q[1],q[2],q[3]));else m.multiply(tr(q[2],q[3],0)).multiply(M().makeRotationZ(q[1]*Math.PI/180)).multiply(tr(-q[2],-q[3],0))});return m}
+function multiM(v,names,vals){const m=M();(names||[]).forEach(n=>{const t=v.tracks2[n];m.multiply(lerpOps(t.frames,v.sliders[t.by],vals[t.by]))});return m}
+const labelEls=[];
 const tagsOf=v=>[...new Set(v.parts.map(p=>p.tag).filter(Boolean))];
 let hidden={};
-function pose(){const ex=parseFloat(el_("ex").value),fastOn=el_("fast").checked,V=DATA.variants[cur];if(V.tracks&&spinning)el_("pan").value=27*Math.sin(phase);const pan=parseFloat(el_("pan").value);el_("panv").textContent=(pan>0?"+":"")+pan.toFixed(1)+"°";
-sets.forEach((set,k)=>set.forEach(q=>{q.mesh.visible=k===cur&&!hidden[q.p.tag||""];if(k!==cur)return;const e=q.p.ex||[0,0,0];q.mesh.matrix.copy(tr(e[0]*ex,e[1]*ex,e[2]*ex).multiply(V.tracks?trackM(V,q.p.track,pan):spinM(q.p.spin,phase)));const dim=(picked&&q.p.name!==picked)||(fastOn&&!q.fast);q.mesh.material.opacity=dim?0.1:(fastOn&&q.fast?1:q.p.opacity);q.mesh.material.color.set(fastOn&&q.fast?"#e8121d":q.p.color);q.mesh.material.depthWrite=q.mesh.material.opacity===1}));
+function pose(){const ex=parseFloat(el_("ex").value),fastOn=el_("fast").checked,V=DATA.variants[cur];if(V.tracks&&spinning)el_("pan").value=27*Math.sin(phase);if(V.tracks2&&spinning){el_("pan").value=25*Math.sin(phase);el_("tilt").value=20+15*Math.sin(phase*0.7)}const pan=parseFloat(el_("pan").value),tilt=parseFloat(el_("tilt").value);el_("panv").textContent=(pan>0?"+":"")+pan.toFixed(1)+"°";el_("tiltv").textContent=tilt.toFixed(1)+"°";
+sets.forEach((set,k)=>{if(set!==sets[cur])set.forEach(q=>{q.mesh.visible=false})});
+sets[cur].forEach((q,i)=>{q.mesh.visible=!hidden[q.p.tag||""];const e=q.p.ex||[0,0,0];let off=q.p.off||[0,0,0],op=q.p.opacity,col=q.p.color;(V.mods||[]).forEach(m=>{if(i>=m.a&&i<m.b){if(m.off)off=m.off;if(m.opacity!=null)op=m.opacity;if(m.color)col=m.color}});q.mesh.matrix.copy(tr(e[0]*ex,e[1]*ex,e[2]*ex).multiply(tr(off[0],off[1],off[2])).multiply(V.tracks2?multiM(V,q.p.tracks,{pan:pan,tilt:tilt}):V.tracks?trackM(V,q.p.track,pan):spinM(q.p.spin,phase)));const dim=(picked&&q.p.name!==picked)||(fastOn&&!q.fast);q.mesh.material.opacity=dim?0.1:(fastOn&&q.fast?1:op);q.mesh.material.color.set(fastOn&&q.fast?"#e8121d":col);q.mesh.material.depthWrite=q.mesh.material.opacity===1});
 el_("exv").textContent=Math.round(ex*100)+" %"}
 function frame(){const w=stage.clientWidth,h=stage.clientHeight,pr=renderer.getPixelRatio();if(cv.width!==Math.round(w*pr)||cv.height!==Math.round(h*pr)){renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-if(spinning)phase+=0.02;pose();place();renderer.render(scene,cam);requestAnimationFrame(frame)}
+if(spinning)phase+=0.02;pose();place();renderer.render(scene,cam);const L=DATA.variants[cur].labels||[];labelEls.forEach((d,i)=>{if(i>=L.length){d.style.display="none";return}const p=new THREE.Vector3(L[i].p[0],L[i].p[1],L[i].p[2]).project(cam);d.style.display=p.z<1?"":"none";d.style.left=((p.x+1)/2*w)+"px";d.style.top=((1-p.y)/2*h)+"px";d.textContent=L[i].text});requestAnimationFrame(frame)}
 function cards(){const v=DATA.variants[cur],seen=[];v.parts.forEach(p=>{if(p.how&&!seen.find(s=>s.name===p.name))seen.push(p)});
 el_("cards").innerHTML=seen.map((p,i)=>"<div class=\"part\" data-i=\""+i+"\"><b><span class=\"sw\" style=\"background:"+p.color+"\"></span>"+p.name+"</b><p>"+p.how+"</p></div>").join("");
 document.querySelectorAll("#cards .part").forEach(d=>d.onclick=()=>{const name=seen[parseInt(d.dataset.i)].name;picked=picked===name?null:name;el_("read").textContent=picked||"";document.querySelectorAll("#cards .part").forEach(o=>o.classList.toggle("on",o===d&&picked!==null))});
 el_("vnote").innerHTML=v.note||"";el_("vnote").style.display=v.note?"block":"none";
 hidden={};el_("tags").innerHTML=tagsOf(v).map(t=>"<label class=\"chk\"><input type=\"checkbox\" data-tag=\""+t+"\" checked> "+t+"</label>").join("");
 document.querySelectorAll("#tags input").forEach(c=>c.onchange=()=>{hidden[c.dataset.tag]=!c.checked});
-el_("spin").style.display=v.parts.some(p=>p.spin)||v.tracks?"":"none";["pan","panl","panv"].forEach(id=>el_(id).style.display=v.tracks?"":"none");el_("read").textContent="";picked=null}
+el_("spin").style.display=v.parts.some(p=>p.spin)||v.tracks||v.tracks2?"":"none";["pan","panl","panv"].forEach(id=>el_(id).style.display=v.tracks||v.tracks2?"":"none");["tilt","tiltl","tiltv"].forEach(id=>el_(id).style.display=v.tracks2?"":"none");while(labelEls.length<(v.labels||[]).length){const d=document.createElement("div");d.className="lbl";stage.appendChild(d);labelEls.push(d)}el_("read").textContent="";picked=null}
 function pick(k){cur=k;document.querySelectorAll("#variants button").forEach((b,i)=>b.classList.toggle("on",i===k));cards()}
 el_("variants").innerHTML=DATA.variants.length>1?DATA.variants.map((v,i)=>"<button data-k=\""+i+"\">"+v.name+"</button>").join(""):"";
 document.querySelectorAll("#variants button").forEach(b=>b.onclick=()=>pick(parseInt(b.dataset.k)));
