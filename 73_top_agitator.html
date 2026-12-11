@@ -4337,7 +4337,7 @@ function ru(x,d){return x.toLocaleString("ru-RU",{minimumFractionDigits:d,maximu
 function pick(k){cur=k;if(!sets[k])build(k);document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));const V=D.v[k];
 el("steps").innerHTML=V.steps.map(x=>"<li>"+x+"</li>").join("");el("dims").innerHTML=V.dims;el("info").innerHTML=V.html;s=1;el("s").value=1;ex=0;el("x").value=0;playing=0;el("play").textContent="▶ Сложить";
 document.querySelectorAll("#info tr[data-p]").forEach(tr=>{tr.onmouseenter=()=>{hover=sets[cur].parts.find(m=>m.userData.p.name===tr.dataset.p)||null};tr.onmouseleave=()=>{hover=null}})}
-el("tabs").innerHTML=D.keys.map(k=>"<button data-k='"+k+"'>"+D.v[k].name+"</button>").join("");document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>pick(b.dataset.k));
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>pick(b.dataset.k));
 el("s").oninput=e=>{s=parseFloat(e.target.value);playing=0};el("x").oninput=e=>{ex=parseFloat(e.target.value)};
 el("play").onclick=()=>{if(playing){playing=0;return}playing=s>0.5?-1:1;el("play").textContent=playing>0?"■ Пауза":"■ Пауза"};
 el("body").onchange=e=>{showBody=e.target.checked};
